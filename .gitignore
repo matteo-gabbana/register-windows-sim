@@ -1,0 +1,15 @@
+*.o
+*.obj
+*.a
+*.lib
+*.dll
+*.so
+*.exe
+*.out
+
+*.pdb
+*.ilk
+build/
+*.log
+
+.vscode/
