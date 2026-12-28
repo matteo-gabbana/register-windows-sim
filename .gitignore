@@ -14,4 +14,4 @@ build/
 
 .vscode/
 
-pointer_test.c
+test/
