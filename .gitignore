@@ -13,3 +13,5 @@ build/
 *.log
 
 .vscode/
+
+pointer_test.c
