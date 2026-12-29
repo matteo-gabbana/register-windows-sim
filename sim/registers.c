@@ -1,4 +1,5 @@
 #include "registers.h"
+#include "window_register_calculation.h"
 
 #include <stdio.h>
 #include <inttypes.h>
@@ -7,10 +8,18 @@
 // relative_index           = internal section offset
 //                          ex: loc[0], loc[1], out[0], ... 
 
-int get_physical_index(int window, Section s, int relative_index) {
+static int get_section_size(Section section) {
+
+    if (section == LOC_SECTION) {
+        return N_LOC_REGISTERS;
+    }
+    return N_IO_REGISTERS;
+}
+
+int get_physical_index(int window, Section section, int relative_index) {
 
     int starting_window_position = window * WINDOW_BLOCK_DIMENSION;
-    int position = starting_window_position + s;
+    int position = starting_window_position + section;
     position += relative_index;
     return (position % N_REGISTERS);
 }
@@ -52,4 +61,51 @@ void machine_dump(const Machine *m) {
             m->residents);
 
     windows_registers_map(m);
+    printf("\n");
+}
+
+bool register_write(Machine *m, Section section, int offset, uint32_t value) {
+
+    if (offset < 0 || offset >= get_section_size(section)) {
+        return false;
+    }
+
+    int physical_index = get_physical_index(m->cwp, section, offset);
+    m->registers[physical_index] = value;
+
+    return true;
+}
+
+bool register_read(const Machine *m, Section section, int offset, uint32_t *value) {
+
+    if (offset < 0 || offset >= get_section_size(section)) {
+        return false;
+    }
+
+    int physical_index = get_physical_index(m->cwp, section, offset);
+    *value = m->registers[physical_index];
+
+    return true;
+}
+
+bool procedure_call(Machine *m) {
+
+    if (m->residents >= N_WINDOWS - 1) {
+        return false;
+    }
+
+    m->cwp = next_window_location(m->cwp);
+    m->residents++;
+    return true;
+}
+
+bool procedure_return(Machine *m) {
+
+    if (m->residents == 1) {
+        return false;
+    }
+
+    m->cwp = previous_window_location(m->cwp);
+    m->residents--;
+    return true;
 }

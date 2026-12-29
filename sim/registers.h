@@ -4,6 +4,7 @@
 #include "config.h"
 
 #include <stdint.h>
+#include <stdbool.h>
 
 typedef enum {
     IN_SECTION = 0,
@@ -24,8 +25,12 @@ void machine_init(Machine *m);
 
 void machine_dump(const Machine *m);
 
-// void windows_registers_map(const Machine *m);
+bool register_write(Machine *m, Section section, int offset, uint32_t value);
 
-// void print_registers_section(const int window, const int section_size, const int section_start);
+bool register_read(Machine *m, Section section, int offset, uint32_t *value);
+
+bool procedure_call(Machine *m);
+
+bool procedure_return(Machine *m);
 
 #endif
