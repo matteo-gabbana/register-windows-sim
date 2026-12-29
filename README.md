@@ -35,13 +35,21 @@ This simulator uses `N = 4`, `I = 2` and `L = 2` (16 registers). Up to 3 windows
 ## How to run
 
 You need a C compiler such as GCC or Clang. 
-From the folder containing the source files:
+From the root folder of the project:
 
-```powershell
-gcc -Wall -Wextra -std=c11 -g main.c registers.c window_register_calculation.c stack.c -o sim
-.\sim
+### Linux / macOS
+```bash
+mkdir -p build
+gcc -Wall -Wextra -std=c11 -g -Iinclude src/*.c -o build/main
+./build/main
 ```
-On Windows, run it with `.\sim.exe`.
+
+### Windows
+```powershell
+mkdir -Force build
+gcc -Wall -Wextra -std=c11 -g -Iinclude src\*.c -o build\main.exe
+.\build\main.exe
+```
 
 ## Commands
 
