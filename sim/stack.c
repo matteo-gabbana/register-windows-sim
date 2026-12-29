@@ -12,6 +12,24 @@ void print_block(const uint32_t *block) {
     printf("\n");
 }
 
+void stack_dump(const Stack *stack) {
+
+    printf("\nSTACK (%d blocks):\n", stack->block_count);
+
+    // dall'ultimo inserito (la cima) al primo
+    for (int i=stack->block_count-1; i>=0; i--) {
+        printf("[%d] in: ", i);
+        for (int j = 0; j < N_IO_REGISTERS; j++) {
+            printf("%" PRIu32 " ", stack->data[i][j]);
+        }
+        printf("| loc: ");
+        for (int j=N_IO_REGISTERS;j<WINDOW_BLOCK_DIMENSION; j++) {
+            printf("%" PRIu32 " ", stack->data[i][j]);
+        }
+        printf("\n");
+    }
+}
+
 void stack_init(Stack *stack) {
 
     for (int i=0; i<MAX_STACK_SIZE; i++) {

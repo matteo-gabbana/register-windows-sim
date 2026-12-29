@@ -17,5 +17,6 @@ void stack_init(Stack *stack);
 bool stack_push(Stack *stack, const uint32_t *block);
 bool stack_pop(Stack *stack, uint32_t *block);
 void print_block(const uint32_t *block);
+void stack_dump(const Stack *stack);
 
 #endif

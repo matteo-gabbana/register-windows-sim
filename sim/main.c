@@ -14,9 +14,9 @@
 
 static void print_menu(void) {
 
-    printf("\n\n=====================================\n");
-    printf("CIRCULAR REGISTER BUFFER SIMULATOR\n");
-    printf("=====================================\n");
+    printf("\n\n=======================================================\n");
+    printf("           CIRCULAR REGISTER BUFFER SIMULATOR\n");
+    printf("=======================================================\n");
     printf("\ncall: call a new procedure");
     printf("\nret:  return to the previous procedure\n");
     printf("\nset [section] [offset] [value]:  set the value of a specific register");
@@ -71,7 +71,9 @@ int main(void) {
         }
 
         if (show_dump) {
+            printf("******************************");
             machine_dump(&m);
+            printf("******************************\n\n");
             show_dump = false;
         }
 

@@ -63,7 +63,8 @@ void machine_dump(const Machine *m) {
             m->residents-1);
 
     windows_registers_map(m);
-    printf("\n");
+
+    stack_dump(&m->stack);
 }
 
 bool register_write(Machine *m, Section section, int offset, uint32_t value) {
