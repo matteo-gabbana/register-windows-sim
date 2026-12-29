@@ -2,9 +2,12 @@
 #define REGISTERS_H
 
 #include "config.h"
+#include "stack.h"
 
 #include <stdint.h>
 #include <stdbool.h>
+
+
 
 typedef enum {
     IN_SECTION = 0,
@@ -19,18 +22,21 @@ typedef struct {
     int cwp;
     int swp;
     int residents;
+    Stack stack;
 } Machine;
 
-void machine_init(Machine *m);
 
+
+// MACHINE METHODS
+void machine_init(Machine *m);
 void machine_dump(const Machine *m);
 
+// REGISTER METHODS
 bool register_write(Machine *m, Section section, int offset, uint32_t value);
+bool register_read(const Machine *m, Section section, int offset, uint32_t *value);
 
-bool register_read(Machine *m, Section section, int offset, uint32_t *value);
-
+// PROCEDURE METHODS
 bool procedure_call(Machine *m);
-
 bool procedure_return(Machine *m);
 
 #endif
