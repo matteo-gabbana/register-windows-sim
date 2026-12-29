@@ -1,77 +1,172 @@
 // #include "window_register_calculation.h"
 
 #include <stdio.h>
+#include <inttypes.h>
+#include <string.h>
+
 #include "registers.h"
 #include "stack.h"
 
-// #include <stdint.h>
-#include <inttypes.h>
+// static void clear_screen(void) {
 
-// #define NUM 16
-
-// static void print_state(const char *action, bool ok, Machine *m)
-// {
-//     uint32_t value = 0;
-//     register_read(m, LOC_SECTION, 0, &value);
-
-//     printf("%-6s %-9s cwp=%d swp=%d residents=%d stack=%d loc0=%" PRIu32 "\n",
-//            action, ok ? "ok" : "RIFIUTATA",
-//            m->cwp, m->swp, m->residents, m->stack.block_count, value);
+//     printf("\033[2J\033[H");
 // }
 
+static void print_menu(void) {
+
+    printf("\n\n=====================================\n");
+    printf("CIRCULAR REGISTER BUFFER SIMULATOR\n");
+    printf("=====================================\n");
+    printf("\ncall: call a new procedure");
+    printf("\nret:  return to the previous procedure\n");
+    printf("\nset [section] [offset] [value]:  set the value of a specific register");
+    printf("\nget [section] [offset]:          get the value of a specific register\n");
+    printf("\ndump: print a complete overview\n");
+    printf("\nexit: quit the simulator\n\n");
+}
+
+static bool parse_section(const char *text, Section *section) {
+
+    if (strcmp(text, "in") == 0) {
+        *section = IN_SECTION;
+        return true;
+    }
+    if (strcmp(text, "loc") == 0) {
+        *section = LOC_SECTION;
+        return true;
+    }
+    if (strcmp(text, "out") == 0) {
+        *section = OUT_SECTION;
+        return true;
+    }
+
+    return false;
+}
 
 int main(void) {
 
-    // Machine m;
-    // machine_init(&m);
+    Machine m;
+    machine_init(&m);
 
-    // uint32_t value = 0;
-    
-    // register_write(&m, OUT_SECTION, 0, 42);
+    char buffer[64];
+    char opcode[5];
+    char section[4];
+    int offset;
+    bool quit = false;
+    bool unvalid_command = false;
+    bool show_dump = false;
+    char debug_message[100];
+    strcpy (debug_message, "empty");
 
-    // procedure_call(&m);
+    uint32_t value = 0;
 
-    // if (register_read(&m, IN_SECTION, 0, &value)) {
-    //     printf("in[0] = %" PRIu32 "\n", value);   // deve dare 42
-    // }
-    // if (!register_write(&m, IN_SECTION, 2, 1)) {
-    //     printf("indice rifiutato, giusto\n");
-    // }
+    while (!quit) {
 
-    // Stack s;
-    // stack_init(&s);
+        // clear_screen();
+        print_menu();
 
-    // uint32_t first[WINDOW_BLOCK_DIMENSION]  = {1, 2, 3, 4};
-    // uint32_t second[WINDOW_BLOCK_DIMENSION] = {5, 6, 7, 8};
-    // uint32_t out[WINDOW_BLOCK_DIMENSION]    = {0};
+        if (unvalid_command) {
+            printf("Unvalid command!\n");
+            unvalid_command = false;
+        }
 
-    // stack_push(&s, first);
-    // stack_push(&s, second);
+        if (show_dump) {
+            machine_dump(&m);
+            show_dump = false;
+        }
 
-    // for (int i = 0; i < 3; i++) {
-    //     if (stack_pop(&s, out)) {
-    //         print_block(out);
-    //     } else {
-    //         printf("pila vuota\n");
-    //     }
-    // }
+        if (strcmp(debug_message, "empty") != 0) {
+            if (strcmp(debug_message, "Register value: ") == 0) {
+                printf("%s%" PRIu32 "\n", debug_message, value);
+            } else {
+                printf("%s\n", debug_message);
+            }
 
-    // Machine m;
-    // machine_init(&m);
-    // register_write(&m, LOC_SECTION, 0, 100);    // livello 0: il main
+            strcpy(debug_message, "empty");
+        }
 
-    // for (uint32_t level = 1; level <= 4; level++) {
-    //     bool ok = procedure_call(&m);
-    //     if (ok) {
-    //         register_write(&m, LOC_SECTION, 0, 100 + level);
-    //     }
-    //     print_state("call", ok, &m);
-    // }
+        printf("> "); 
+        fflush(stdout);
 
-    // for (int i = 0; i < 5; i++) {
-    //     bool ok = procedure_return(&m);
-    //     print_state("return", ok, &m);
-    // }
+        value = 0;
+
+        if (fgets(buffer, sizeof buffer, stdin) != NULL) {
+            
+            int args = sscanf(buffer, "%4s %3s %d %" SCNu32, opcode, section, &offset, &value);
+
+            // if (args <= 0) {
+            //     continue;
+            // }
+
+            if (args == 1) {
+                if (strcmp(opcode, "exit") == 0) {
+                    quit = true;
+
+                    continue;
+                }
+                if (strcmp(opcode, "call") == 0) {
+                    if (procedure_call(&m)) {
+                        strcpy(debug_message, "Procedure called successfully!");
+                    } else {
+                        strcpy(debug_message, "Unable to call a new procedure...");
+                    }
+
+                    continue;
+                }
+                if (strcmp(opcode, "ret") == 0) {
+                    if (procedure_return(&m)) {
+                        strcpy(debug_message, "Returned to the previous procedure successfully!");
+                    } else {
+                        strcpy(debug_message, "Unable to return to the previous procedure...");
+                    }
+                    
+                    continue;
+                }
+                if (strcmp(opcode, "dump") == 0) {
+                    show_dump = true;
+
+                    continue;
+                }
+            }
+
+            if (args == 3) {
+                if (strcmp(opcode, "get") == 0) {
+                    
+                    Section parsed_section;
+                    if (!parse_section(section, &parsed_section)) {
+                        unvalid_command = true;
+                    } else if (register_read(&m, parsed_section, offset, &value)) {
+                        strcpy(debug_message, "Register value: ");
+                    } else {
+                        strcpy(debug_message, "Unable to read the register value...");
+                    }
+
+                    continue;
+                }
+            }
+
+            if (args == 4) {
+                if (strcmp(opcode, "set") == 0) {
+
+                    Section parsed_section;
+                    if (!parse_section(section, &parsed_section)) {
+                        unvalid_command = true;
+                    } else if (register_write(&m, parsed_section, offset, value)) {
+                        strcpy(debug_message, "Register successfully modified!");
+                    } else {
+                        strcpy(debug_message, "Unable to modify the register...");
+                    }
+
+                    continue;
+                }
+            }
+
+            unvalid_command = true;
+
+        } else {
+            quit = true;
+        }
+    }
 
     return 0;
 }

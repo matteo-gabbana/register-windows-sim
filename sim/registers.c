@@ -56,10 +56,11 @@ static void windows_registers_map(const Machine *m) {
 
 void machine_dump(const Machine *m) {
 
-    printf("\nMACHINE STATUS:\n-cwp = %d\n-swp = %d\n-residents = %d\n",
+    printf("\nMACHINE STATUS:\n-cwp = %d\n-swp = %d\n-residents = %d (main + %d)\n",
             m->cwp,
             m->swp,
-            m->residents);
+            m->residents,
+            m->residents-1);
 
     windows_registers_map(m);
     printf("\n");
