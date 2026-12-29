@@ -32,6 +32,7 @@ void machine_init(Machine *m) {
     m->cwp = 0;
     m->swp = 0;
     m->residents = 1; // main procedure
+    stack_init(&m->stack);
 }
 
 static void print_registers_section(const Machine *m, const int window, const int section_size, const Section section) {
@@ -88,9 +89,33 @@ bool register_read(const Machine *m, Section section, int offset, uint32_t *valu
     return true;
 }
 
+static bool block_spill(Machine *m) {
+
+    if (!stack_push(&m->stack, &m->registers[m->swp * WINDOW_BLOCK_DIMENSION])) {
+        return false;
+    }
+
+    m->swp = next_window_location(m->swp);
+    m->residents--;
+
+    return true;
+}
+
+static bool block_fill(Machine *m) {
+
+    if (!(stack_pop(&m->stack, &m->registers[previous_window_location(m->swp) * WINDOW_BLOCK_DIMENSION]))) {
+        return false;
+    }
+
+    m->swp = previous_window_location(m->swp);
+    m->residents++;
+
+    return true;
+}
+
 bool procedure_call(Machine *m) {
 
-    if (m->residents >= N_WINDOWS - 1) {
+    if (m->residents == N_WINDOWS - 1 && !block_spill(m)) {
         return false;
     }
 
@@ -101,9 +126,10 @@ bool procedure_call(Machine *m) {
 
 bool procedure_return(Machine *m) {
 
-    if (m->residents == 1) {
+    if (m->residents == 1 && !block_fill(m)) {
         return false;
     }
+
 
     m->cwp = previous_window_location(m->cwp);
     m->residents--;

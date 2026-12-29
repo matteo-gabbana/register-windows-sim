@@ -39,4 +39,8 @@ bool register_read(const Machine *m, Section section, int offset, uint32_t *valu
 bool procedure_call(Machine *m);
 bool procedure_return(Machine *m);
 
+// SPACE MANAGEMENT METHODS
+// bool block_spill(Machine *m);
+// bool block_fill(Machine *m);
+
 #endif
